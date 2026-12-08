@@ -1,14 +1,16 @@
 /**
  * KlaatAI — MCP preset server configurations.
  *
- * Presets are well-known MCP servers installable via npx.
+ * Presets are well-known MCP servers installable via npx, plus remote
+ * servers (like Floo) that need no local install at all.
  * Users can enable them with: /mcp enable <preset>
  * which writes the config to ~/.klaatai/mcp.json and connects immediately.
  *
- * Presets are intentionally conservative — they only run with npx so there's
- * no global install requirement. Env vars (like GITHUB_TOKEN) are documented
- * but not required at enable-time; they're read from the shell environment
- * when the server process actually spawns.
+ * Presets are intentionally conservative — the local ones only run with npx
+ * so there's no global install requirement. Env vars (like GITHUB_TOKEN) are
+ * documented but not required at enable-time; they're read from the shell
+ * environment when the server process actually spawns, or, for remote
+ * servers, when the preset config is built.
  */
 
 import type { MCPServerConfig } from "./client.js";
@@ -88,6 +90,17 @@ export const MCP_PRESETS: MCPPreset[] = [
       command:     "npx",
       args:        ["-y", "@modelcontextprotocol/server-puppeteer"],
       description: "Headless browser control via MCP",
+    },
+  },
+  {
+    id:          "floo",
+    name:        "Floo",
+    description: "Build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP",
+    envVars:     ["FLOO_KEY"],
+    config: {
+      url:         "https://api.getfloo.com/mcp",
+      headers:     { Authorization: `Bearer ${process.env.FLOO_KEY ?? ""}` },
+      description: "Floo app hosting via remote MCP, requires FLOO_KEY env var",
     },
   },
   {
